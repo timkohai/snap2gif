@@ -1,0 +1,30 @@
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node modules (if you add build tools later)
+node_modules/
+
+# Logs
+*.log
+
+# Generated icons (keep the generator)
+icons/icon16.png
+icons/icon48.png
+icons/icon128.png
+
+# Temporary files
+*.tmp
+.cache/
+
+# Chrome extension packaging
+*.pem
+*.crx
+*.zip

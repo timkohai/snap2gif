@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GIF Maker - Editor</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <div class="editor-container">
+    <header class="editor-header">
+      <h1>GIF Maker Editor</h1>
+      <button id="close-btn" class="close-btn">✕</button>
+    </header>
+
+    <div class="editor-main">
+      <!-- Video Preview -->
+      <section class="preview-section">
+        <div class="video-container">
+          <video id="video-preview" controls></video>
+          <canvas id="preview-canvas" style="display: none;"></canvas>
+        </div>
+
+        <!-- Timeline -->
+        <div class="timeline-container">
+          <div class="timeline-header">
+            <span class="timeline-label">Timeline</span>
+            <span class="timeline-duration" id="duration-display">0:00 / 0:00</span>
+          </div>
+          <div class="timeline">
+            <input type="range" id="timeline-slider" min="0" max="100" value="0" class="timeline-slider">
+            <div class="trim-controls">
+              <div class="trim-marker trim-start" id="trim-start"></div>
+              <div class="trim-marker trim-end" id="trim-end"></div>
+            </div>
+          </div>
+          <div class="timeline-actions">
+            <button id="set-start-btn" class="timeline-btn">Set Start</button>
+            <button id="set-end-btn" class="timeline-btn">Set End</button>
+            <button id="reset-trim-btn" class="timeline-btn">Reset Trim</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Panel -->
+      <aside class="settings-panel">
+        <h2>Export Settings</h2>
+
+        <!-- Format Selection -->
+        <div class="setting-group">
+          <label class="setting-label">Format</label>
+          <div class="format-options">
+            <label class="format-option">
+              <input type="radio" name="format" value="gif" checked>
+              <span class="format-name">GIF</span>
+              <small>Animated image</small>
+            </label>
+            <label class="format-option">
+              <input type="radio" name="format" value="webp">
+              <span class="format-name">WebP</span>
+              <small>Modern, smaller</small>
+            </label>
+            <label class="format-option">
+              <input type="radio" name="format" value="webm">
+              <span class="format-name">WebM</span>
+              <small>Video format</small>
+            </label>
+          </div>
+        </div>
+
+        <!-- Dimensions -->
+        <div class="setting-group">
+          <label class="setting-label">Dimensions</label>
+          <div class="dimension-inputs">
+            <input type="number" id="width-input" placeholder="Width" value="640">
+            <span>×</span>
+            <input type="number" id="height-input" placeholder="Height" value="480">
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="aspect-ratio-lock" checked>
+            Lock aspect ratio
+          </label>
+        </div>
+
+        <!-- Frame Rate (GIF/WebP only) -->
+        <div class="setting-group" id="framerate-group">
+          <label class="setting-label">
+            Frame Rate: <span id="fps-value">10</span> fps
+          </label>
+          <input type="range" id="fps-slider" min="5" max="30" value="10" step="1">
+        </div>
+
+        <!-- Quality (GIF only) -->
+        <div class="setting-group" id="quality-group">
+          <label class="setting-label">
+            Quality: <span id="quality-value">Medium</span>
+          </label>
+          <input type="range" id="quality-slider" min="1" max="20" value="10" step="1">
+        </div>
+
+        <!-- Export Actions -->
+        <div class="export-actions">
+          <button id="export-btn" class="export-btn">
+            <span class="icon">⬇</span>
+            Export & Download
+          </button>
+          <button id="cloud-btn" class="cloud-btn" disabled>
+            <span class="icon">☁</span>
+            Prepare for Cloud
+          </button>
+        </div>
+
+        <!-- Progress -->
+        <div id="export-progress" class="export-progress" style="display: none;">
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <p class="progress-text" id="progress-text">Processing...</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="../lib/gif.js"></script>
+  <script src="../utils/converter.js"></script>
+  <script src="../utils/storage.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

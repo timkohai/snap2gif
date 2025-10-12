@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GIF Maker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>GIF Maker</h1>
+      <p class="subtitle">Screen Recorder</p>
+    </header>
+
+    <div id="idle-state" class="state-panel">
+      <div class="button-group">
+        <button id="select-area-btn" class="primary-btn">
+          <span class="icon">&#9635;</span>
+          Select Area
+        </button>
+        <button id="fullscreen-btn" class="secondary-btn">
+          <span class="icon">&#9744;</span>
+          Full Screen
+        </button>
+      </div>
+      <p class="hint">Choose recording mode to begin</p>
+    </div>
+
+    <div id="recording-state" class="state-panel" style="display: none;">
+      <div class="recording-indicator">
+        <span class="dot"></span>
+        <span class="text">Recording</span>
+      </div>
+      <div class="timer" id="timer">00:00</div>
+      <button id="stop-btn" class="stop-btn">
+        <span class="icon">&#9632;</span>
+        Stop Recording
+      </button>
+    </div>
+
+    <div id="processing-state" class="state-panel" style="display: none;">
+      <div class="spinner"></div>
+      <p class="processing-text">Processing recording...</p>
+    </div>
+
+    <footer>
+      <small>v1.0.0</small>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

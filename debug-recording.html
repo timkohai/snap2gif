@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debug Recording - GIF Maker</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      color: #667eea;
+      margin-top: 0;
+    }
+
+    .section {
+      margin: 30px 0;
+      padding: 20px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+    }
+
+    .section h2 {
+      margin-top: 0;
+      color: #1f2937;
+    }
+
+    button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: #5568d3;
+    }
+
+    button.danger {
+      background: #ef4444;
+    }
+
+    button.danger:hover {
+      background: #dc2626;
+    }
+
+    pre {
+      background: #f3f4f6;
+      padding: 15px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 14px;
+    }
+
+    .success {
+      color: #10b981;
+      font-weight: bold;
+    }
+
+    .error {
+      color: #ef4444;
+      font-weight: bold;
+    }
+
+    video {
+      max-width: 100%;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+
+    .info-box {
+      background: #dbeafe;
+      border: 2px solid #3b82f6;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔍 Debug Recording - GIF Maker</h1>
+
+    <div class="info-box">
+      <strong>Purpose:</strong> This page helps you debug and verify that recordings are being saved to IndexedDB correctly.
+    </div>
+
+    <div class="section">
+      <h2>IndexedDB Status</h2>
+      <button onclick="checkIndexedDB()">Check IndexedDB</button>
+      <button onclick="listAllRecordings()">List All Recordings</button>
+      <button class="danger" onclick="clearRecordings()">Clear All Recordings</button>
+      <div id="db-status"></div>
+    </div>
+
+    <div class="section">
+      <h2>Load Current Recording</h2>
+      <button onclick="loadCurrentRecording()">Load 'current' Recording</button>
+      <button onclick="downloadRecording()">Download Recording</button>
+      <div id="recording-info"></div>
+      <video id="debug-video" controls></video>
+    </div>
+
+    <div class="section">
+      <h2>Manual Test Recording</h2>
+      <p>Create a test recording to verify IndexedDB save functionality:</p>
+      <button onclick="createTestRecording()">Create Test Recording</button>
+      <div id="test-status"></div>
+    </div>
+  </div>
+
+  <script>
+    const DB_NAME = 'GifMakerDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'recordings';
+    const debugVideo = document.getElementById('debug-video');
+
+    let currentBlob = null;
+
+    async function openDB() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => resolve(request.result);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+      });
+    }
+
+    async function checkIndexedDB() {
+      const statusDiv = document.getElementById('db-status');
+      statusDiv.innerHTML = '<p>Checking IndexedDB...</p>';
+
+      try {
+        const db = await openDB();
+        const objectStores = Array.from(db.objectStoreNames);
+
+        statusDiv.innerHTML = `
+          <pre class="success">✅ IndexedDB Connected Successfully
+
+Database: ${DB_NAME}
+Version: ${db.version}
+Object Stores: ${objectStores.join(', ')}
+</pre>`;
+        db.close();
+      } catch (error) {
+        statusDiv.innerHTML = `<pre class="error">❌ Error: ${error.message}</pre>`;
+      }
+    }
+
+    async function listAllRecordings() {
+      const statusDiv = document.getElementById('db-status');
+      statusDiv.innerHTML = '<p>Loading recordings...</p>';
+
+      try {
+        const db = await openDB();
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAll();
+
+        request.onsuccess = () => {
+          const recordings = request.result;
+
+          if (recordings.length === 0) {
+            statusDiv.innerHTML = '<pre>No recordings found in IndexedDB.</pre>';
+          } else {
+            let html = `<pre class="success">Found ${recordings.length} recording(s):\n\n`;
+            recordings.forEach((rec, index) => {
+              html += `Recording ${index + 1}:
+  ID: ${rec.id}
+  Size: ${(rec.size / 1024).toFixed(2)} KB
+  MIME Type: ${rec.mimeType || 'N/A'}
+  Mode: ${rec.mode || 'N/A'}
+  Timestamp: ${new Date(rec.timestamp).toLocaleString()}
+  Has Blob: ${rec.blob ? 'Yes' : 'No'}
+${rec.area ? `  Area: ${rec.area.width}x${rec.area.height} at (${rec.area.x}, ${rec.area.y})` : ''}
+\n`;
+            });
+            html += '</pre>';
+            statusDiv.innerHTML = html;
+          }
+          db.close();
+        };
+
+        request.onerror = () => {
+          statusDiv.innerHTML = `<pre class="error">❌ Error: ${request.error.message}</pre>`;
+          db.close();
+        };
+      } catch (error) {
+        statusDiv.innerHTML = `<pre class="error">❌ Error: ${error.message}</pre>`;
+      }
+    }
+
+    async function loadCurrentRecording() {
+      const infoDiv = document.getElementById('recording-info');
+      infoDiv.innerHTML = '<p>Loading recording...</p>';
+
+      try {
+        const db = await openDB();
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.get('current');
+
+        request.onsuccess = () => {
+          const recording = request.result;
+
+          if (!recording) {
+            infoDiv.innerHTML = '<pre class="error">❌ No recording with id "current" found.</pre>';
+          } else if (!recording.blob) {
+            infoDiv.innerHTML = '<pre class="error">❌ Recording found but no blob data.</pre>';
+          } else {
+            currentBlob = recording.blob;
+            const blobUrl = URL.createObjectURL(recording.blob);
+            debugVideo.src = blobUrl;
+            debugVideo.style.display = 'block';
+
+            infoDiv.innerHTML = `<pre class="success">✅ Recording Loaded Successfully
+
+Size: ${(recording.size / 1024).toFixed(2)} KB
+MIME Type: ${recording.mimeType || 'N/A'}
+Mode: ${recording.mode || 'N/A'}
+Timestamp: ${new Date(recording.timestamp).toLocaleString()}
+${recording.area ? `Area: ${recording.area.width}x${recording.area.height} at (${recording.area.x}, ${recording.area.y})` : ''}
+
+Video player loaded. Click play to watch.
+</pre>`;
+          }
+          db.close();
+        };
+
+        request.onerror = () => {
+          infoDiv.innerHTML = `<pre class="error">❌ Error: ${request.error.message}</pre>`;
+          db.close();
+        };
+      } catch (error) {
+        infoDiv.innerHTML = `<pre class="error">❌ Error: ${error.message}</pre>`;
+      }
+    }
+
+    async function downloadRecording() {
+      if (!currentBlob) {
+        alert('Please load a recording first!');
+        return;
+      }
+
+      const url = URL.createObjectURL(currentBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `recording-${Date.now()}.webm`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function clearRecordings() {
+      if (!confirm('Are you sure you want to delete all recordings?')) {
+        return;
+      }
+
+      const statusDiv = document.getElementById('db-status');
+      statusDiv.innerHTML = '<p>Clearing recordings...</p>';
+
+      try {
+        const db = await openDB();
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.clear();
+
+        request.onsuccess = () => {
+          statusDiv.innerHTML = '<pre class="success">✅ All recordings cleared.</pre>';
+          debugVideo.src = '';
+          debugVideo.style.display = 'none';
+          document.getElementById('recording-info').innerHTML = '';
+          currentBlob = null;
+          db.close();
+        };
+
+        request.onerror = () => {
+          statusDiv.innerHTML = `<pre class="error">❌ Error: ${request.error.message}</pre>`;
+          db.close();
+        };
+      } catch (error) {
+        statusDiv.innerHTML = `<pre class="error">❌ Error: ${error.message}</pre>`;
+      }
+    }
+
+    async function createTestRecording() {
+      const statusDiv = document.getElementById('test-status');
+      statusDiv.innerHTML = '<p>Creating test recording...</p>';
+
+      try {
+        // Create a test canvas with animation
+        const canvas = document.createElement('canvas');
+        canvas.width = 320;
+        canvas.height = 240;
+        const ctx = canvas.getContext('2d');
+
+        const stream = canvas.captureStream(30);
+        const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+        const chunks = [];
+
+        recorder.ondataavailable = (e) => {
+          if (e.data.size > 0) chunks.push(e.data);
+        };
+
+        recorder.onstop = async () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+
+          // Save to IndexedDB
+          const db = await openDB();
+          const transaction = db.transaction([STORE_NAME], 'readwrite');
+          const store = transaction.objectStore(STORE_NAME);
+
+          const recording = {
+            id: 'current',
+            blob: blob,
+            timestamp: Date.now(),
+            mode: 'test',
+            size: blob.size,
+            mimeType: 'video/webm'
+          };
+
+          const request = store.put(recording);
+
+          request.onsuccess = () => {
+            statusDiv.innerHTML = `<pre class="success">✅ Test recording created and saved!
+
+Size: ${(blob.size / 1024).toFixed(2)} KB
+Duration: ~2 seconds
+
+Click "Load 'current' Recording" to view it.
+</pre>`;
+            db.close();
+          };
+
+          request.onerror = () => {
+            statusDiv.innerHTML = `<pre class="error">❌ Failed to save: ${request.error.message}</pre>`;
+            db.close();
+          };
+        };
+
+        recorder.start();
+
+        // Animate for 2 seconds
+        let frame = 0;
+        const animate = () => {
+          ctx.fillStyle = `hsl(${(frame * 5) % 360}, 70%, 50%)`;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = 'white';
+          ctx.font = '32px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText('Test Recording', canvas.width / 2, canvas.height / 2);
+          ctx.font = '20px Arial';
+          ctx.fillText(`Frame ${frame}`, canvas.width / 2, canvas.height / 2 + 40);
+
+          frame++;
+          if (frame < 60) { // 2 seconds at 30fps
+            requestAnimationFrame(animate);
+          } else {
+            recorder.stop();
+          }
+        };
+
+        animate();
+
+      } catch (error) {
+        statusDiv.innerHTML = `<pre class="error">❌ Error: ${error.message}</pre>`;
+      }
+    }
+
+    // Auto-check on load
+    window.addEventListener('load', () => {
+      checkIndexedDB();
+      listAllRecordings();
+    });
+  </script>
+</body>
+</html>

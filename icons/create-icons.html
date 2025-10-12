@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Generate Extension Icons</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    canvas {
+      border: 1px solid #ccc;
+      margin: 10px;
+      background: white;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      margin: 10px 0;
+    }
+    button:hover {
+      background: #5568d3;
+    }
+  </style>
+</head>
+<body>
+  <h1>GIF Maker Extension Icons Generator</h1>
+  <p>Click the button to download all icon sizes</p>
+
+  <canvas id="icon16" width="16" height="16"></canvas>
+  <canvas id="icon48" width="48" height="48"></canvas>
+  <canvas id="icon128" width="128" height="128"></canvas>
+
+  <br>
+  <button onclick="generateIcons()">Generate & Download Icons</button>
+
+  <script>
+    function drawIcon(canvas) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+
+      // Clear canvas
+      ctx.clearRect(0, 0, size, size);
+
+      // Background gradient
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, size);
+
+      // Draw film strip/GIF icon
+      const margin = size * 0.15;
+      const innerSize = size - (margin * 2);
+
+      // Film strip background
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.fillRect(margin, margin, innerSize, innerSize);
+
+      // Film strip holes (left side)
+      ctx.fillStyle = '#667eea';
+      const holeSize = size * 0.06;
+      const holeMargin = margin + (size * 0.03);
+
+      for (let i = 0; i < 3; i++) {
+        const y = margin + (i * innerSize / 2.5);
+        ctx.fillRect(holeMargin, y, holeSize, holeSize);
+        ctx.fillRect(size - holeMargin - holeSize, y, holeSize, holeSize);
+      }
+
+      // "GIF" text or play symbol
+      ctx.fillStyle = '#667eea';
+      ctx.font = `bold ${size * 0.25}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('GIF', size / 2, size / 2);
+    }
+
+    function generateIcons() {
+      const sizes = [16, 48, 128];
+
+      sizes.forEach(size => {
+        const canvas = document.getElementById(`icon${size}`);
+        drawIcon(canvas);
+
+        // Download
+        canvas.toBlob(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `icon${size}.png`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+      });
+
+      alert('Icons generated! Check your downloads folder.');
+    }
+
+    // Draw icons on page load
+    window.onload = function() {
+      drawIcon(document.getElementById('icon16'));
+      drawIcon(document.getElementById('icon48'));
+      drawIcon(document.getElementById('icon128'));
+    };
+  </script>
+</body>
+</html>

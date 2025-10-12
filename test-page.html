@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GIF Maker Test Page</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      color: #667eea;
+      margin-top: 0;
+    }
+
+    .test-section {
+      margin: 30px 0;
+      padding: 20px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+    }
+
+    .test-section h2 {
+      margin-top: 0;
+      color: #1f2937;
+    }
+
+    .test-box {
+      width: 200px;
+      height: 150px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .animated-box {
+      animation: move 3s ease-in-out infinite;
+    }
+
+    @keyframes move {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      50% {
+        transform: translateX(100px);
+      }
+    }
+
+    .instructions {
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .instructions h3 {
+      margin-top: 0;
+      color: #92400e;
+    }
+
+    .instructions ol {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+
+    .instructions li {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎬 GIF Maker Extension Test Page</h1>
+
+    <div class="instructions">
+      <h3>How to Test Area Recording:</h3>
+      <ol>
+        <li>Click the GIF Maker extension icon in your browser toolbar</li>
+        <li>Click "Select Area" button</li>
+        <li>Drag to select one of the boxes below (or any area)</li>
+        <li>Click "Record Selected Area" button</li>
+        <li>Watch the timer count up while recording</li>
+        <li>Click "Stop Recording" after 3-5 seconds</li>
+        <li>Editor should open with your recorded video</li>
+        <li>Play the video to verify it captured the selected area</li>
+      </ol>
+    </div>
+
+    <div class="test-section">
+      <h2>Test Area 1: Static Box</h2>
+      <p>Try selecting this purple box - it should appear in your recording exactly as you see it:</p>
+      <div class="test-box">Select Me!</div>
+    </div>
+
+    <div class="test-section">
+      <h2>Test Area 2: Animated Box</h2>
+      <p>Select this animated box to test GIF recording of motion:</p>
+      <div class="test-box animated-box">I Move!</div>
+      <p><small>The box moves left and right. Your recording should capture this animation.</small></p>
+    </div>
+
+    <div class="test-section">
+      <h2>Test Area 3: Text Content</h2>
+      <p>Or select this text section. The selection should be at least 50×50 pixels.</p>
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+    </div>
+
+    <div class="test-section">
+      <h2>What to Expect:</h2>
+      <ul>
+        <li><strong>Dark Overlay:</strong> Unselected areas should be darkened by 50%</li>
+        <li><strong>Visible Selection:</strong> Selected area should remain fully visible</li>
+        <li><strong>Selection Box:</strong> Blue border around your selection</li>
+        <li><strong>Recording State:</strong> Border turns red, "Recording" indicator shows</li>
+        <li><strong>Timer:</strong> Counts up in MM:SS format</li>
+        <li><strong>Stop Button:</strong> Click to finish recording</li>
+      </ul>
+    </div>
+  </div>
+</body>
+</html>
