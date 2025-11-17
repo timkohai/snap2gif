@@ -6,7 +6,6 @@
   "permissions": [
     "activeTab",
     "storage",
-    "offscreen",
     "tabCapture",
     "downloads"
   ],
@@ -39,7 +38,7 @@
   },
   "web_accessible_resources": [
     {
-      "resources": ["editor/editor.html", "offscreen/offscreen.html"],
+      "resources": ["editor/editor.html", "recorder/recorder.html"],
       "matches": ["<all_urls>"]
     }
   ]

@@ -1,7 +1,7 @@
 let recordingData = null;
-let offscreenDocumentCreated = false;
+let recordingTabId = null;
 
-// IndexedDB setup (inline since service workers can't import modules easily)
+// IndexedDB setup
 const DB_NAME = 'GifMakerDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'recordings';
@@ -32,43 +32,12 @@ async function initDB() {
   });
 }
 
-async function saveRecordingToIndexedDB(videoBlob, metadata = {}) {
-  await initDB();
-
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction([STORE_NAME], 'readwrite');
-    const store = transaction.objectStore(STORE_NAME);
-
-    const recording = {
-      id: 'current',
-      blob: videoBlob,
-      timestamp: Date.now(),
-      ...metadata
-    };
-
-    const request = store.put(recording);
-
-    request.onsuccess = () => {
-      console.log('✅ Recording saved to IndexedDB');
-      resolve(recording.id);
-    };
-    request.onerror = () => {
-      console.error('❌ Failed to save to IndexedDB:', request.error);
-      reject(request.error);
-    };
-  });
-}
-
-// Handle messages from popup, content scripts, and offscreen document
+// Handle messages from popup and recorder
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   console.log('Service worker received:', message.action);
 
   if (message.action === 'startRecording') {
-    const config = {
-      ...message,
-      tabId: message.tabId || sender.tab?.id
-    };
-    startRecording(config).then(() => {
+    startRecording(message).then(() => {
       sendResponse({ success: true });
     }).catch(error => {
       sendResponse({ success: false, error: error.message });
@@ -81,20 +50,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       sendResponse({ success: false, error: error.message });
     });
     return true;
-  } else if (message.action === 'captureStarted') {
-    handleCaptureStarted().then(() => {
+  } else if (message.action === 'recordingStarted') {
+    handleRecordingStarted().then(() => {
       sendResponse({ success: true });
     });
     return true;
   } else if (message.action === 'recordingComplete') {
     handleRecordingComplete(message.size, message.mimeType).then(() => {
-      sendResponse({ success: true });
-    }).catch(error => {
-      sendResponse({ success: false, error: error.message });
-    });
-    return true;
-  } else if (message.action === 'captureError') {
-    handleCaptureError(message.error).then(() => {
       sendResponse({ success: true });
     });
     return true;
@@ -103,73 +65,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   return false;
 });
 
-async function ensureOffscreenDocument() {
-  if (offscreenDocumentCreated) {
-    return;
-  }
-
-  try {
-    let exists = false;
-
-    // Some Chrome versions may not support getContexts. Guard access.
-    if (chrome.runtime && typeof chrome.runtime.getContexts === 'function') {
-      try {
-        const existingContexts = await chrome.runtime.getContexts({
-          contextTypes: ['OFFSCREEN_DOCUMENT']
-        });
-        exists = Array.isArray(existingContexts) && existingContexts.length > 0;
-      } catch (ctxErr) {
-        console.warn('getContexts check failed, proceeding to create offscreen:', ctxErr);
-      }
-    }
-
-    if (exists) {
-      console.log('Offscreen document already exists');
-      offscreenDocumentCreated = true;
-      return;
-    }
-
-    await chrome.offscreen.createDocument({
-      url: 'offscreen/offscreen.html',
-      reasons: ['USER_MEDIA'],
-      justification: 'Recording screen capture for GIF creation'
-    });
-
-    console.log('✅ Offscreen document created');
-    offscreenDocumentCreated = true;
-  } catch (error) {
-    // If the offscreen document already exists, treat as success.
-    const msg = String(error && error.message ? error.message : error);
-    if (msg.includes('Only one offscreen document may exist') || msg.includes('offscreen document already exists')) {
-      console.log('Offscreen document reported as existing. Marking as created.');
-      offscreenDocumentCreated = true;
-      return;
-    }
-    console.error('Error creating offscreen document:', error);
-  }
-}
-
 async function startRecording(config) {
   try {
     console.log('=== Starting Recording ===');
-    console.log('Config:', config);
-
-    // Ensure offscreen document exists
-    await ensureOffscreenDocument();
-
-    // Get media stream ID for tab capture
-    const streamId = await chrome.tabCapture.getMediaStreamId({
-      targetTabId: config.tabId
-    });
-
-    console.log('✅ Got streamId:', streamId);
+    console.log('Mode:', config.mode);
 
     // Store recording config
     recordingData = {
       mode: config.mode,
       area: config.area || null,
-      startTime: Date.now(),
-      tabId: config.tabId
+      startTime: Date.now()
     };
 
     // Update storage state
@@ -178,31 +83,20 @@ async function startRecording(config) {
       recordingData: recordingData
     });
 
-    console.log('Sending startCapture to offscreen document');
-
-    // Start capture in offscreen document with area info
-    chrome.runtime.sendMessage({
-      action: 'startCapture',
-      streamId: streamId,
-      area: recordingData.area,
-      mode: recordingData.mode
+    // Open recorder page in a new tab
+    const recorderUrl = chrome.runtime.getURL('recorder/recorder.html');
+    const tab = await chrome.tabs.create({
+      url: recorderUrl,
+      active: true
     });
+
+    recordingTabId = tab.id;
+    console.log('✅ Recorder page opened in tab:', tab.id);
 
   } catch (error) {
     console.error('❌ Error starting recording:', error);
     await chrome.storage.local.set({ recordingState: 'idle' });
-  }
-}
-
-async function handleCaptureStarted() {
-  console.log('✅ Capture started successfully');
-
-  // Notify popup
-  chrome.runtime.sendMessage({ action: 'recordingStarted' }).catch(() => {});
-
-  // Notify content script if recording an area
-  if (recordingData && recordingData.mode === 'area' && recordingData.tabId) {
-    chrome.tabs.sendMessage(recordingData.tabId, { action: 'recordingStarted' }).catch(() => {});
+    throw error;
   }
 }
 
@@ -214,16 +108,9 @@ async function stopRecording() {
       recordingState: 'processing'
     });
 
+    // The recorder page will handle stopping via its own UI
+    // We just update the state here
     chrome.runtime.sendMessage({ action: 'recordingStopped' }).catch(() => {});
-
-    // Notify content script to hide selector
-    if (recordingData && recordingData.tabId) {
-      chrome.tabs.sendMessage(recordingData.tabId, { action: 'recordingStopped' }).catch(() => {});
-    }
-
-    // Send stop message to offscreen document
-    console.log('Sending stopCapture to offscreen document');
-    chrome.runtime.sendMessage({ action: 'stopCapture' });
 
   } catch (error) {
     console.error('❌ Error stopping recording:', error);
@@ -231,12 +118,18 @@ async function stopRecording() {
   }
 }
 
+async function handleRecordingStarted() {
+  console.log('✅ Recording started');
+
+  // Notify popup
+  chrome.runtime.sendMessage({ action: 'recordingStarted' }).catch(() => {});
+}
+
 async function handleRecordingComplete(size, mimeType) {
   try {
     console.log('=== Recording Complete ===');
     console.log('Video size:', size, 'bytes');
     console.log('MIME type:', mimeType);
-    console.log('Video saved to IndexedDB by offscreen document');
 
     // Update state
     await chrome.storage.local.set({
@@ -245,16 +138,15 @@ async function handleRecordingComplete(size, mimeType) {
       recordingData: {
         ...recordingData,
         duration: Date.now() - recordingData.startTime,
-        size: size
+        size: size,
+        mimeType: mimeType
       }
     });
 
+    // Notify popup
     chrome.runtime.sendMessage({ action: 'recordingReady' }).catch(() => {});
 
-    // Open editor in new tab
-    console.log('Opening editor');
-    const tab = await chrome.tabs.create({ url: chrome.runtime.getURL('editor/editor.html') });
-    console.log('✅ Editor opened in tab:', tab.id);
+    console.log('✅ Recording complete');
 
   } catch (error) {
     console.error('❌ Error handling recording complete:', error);
@@ -263,12 +155,6 @@ async function handleRecordingComplete(size, mimeType) {
       recordingError: error.message
     });
   }
-}
-
-async function handleCaptureError(error) {
-  console.error('❌ Capture error:', error);
-  await chrome.storage.local.set({ recordingState: 'idle' });
-  chrome.runtime.sendMessage({ action: 'recordingError', error }).catch(() => {});
 }
 
 // Clean up on extension reload
