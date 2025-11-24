@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>snap2gif - Edit Recording</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #f5f5f5;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .main-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Left Sidebar - Editing Tools */
+    .left-sidebar {
+      width: 280px;
+      background: white;
+      border-right: 1px solid #e0e0e0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+      text-align: center;
+      border-bottom: 3px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: white;
+      letter-spacing: -0.5px;
+      margin: 0 0 6px 0;
+    }
+
+    .brand-logo-snap {
+      color: #fff;
+    }
+
+    .brand-logo-2 {
+      color: #ffd700;
+    }
+
+    .brand-logo-gif {
+      color: #fff;
+    }
+
+    .brand-tagline {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 400;
+      margin: 0;
+    }
+
+    .menu-tabs {
+      display: flex;
+      border-bottom: 2px solid #e0e0e0;
+      background: #f5f5f5;
+    }
+
+    .menu-tab {
+      flex: 1;
+      padding: 16px 12px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #666;
+      transition: all 0.2s;
+    }
+
+    .menu-tab:hover {
+      background: #e0e0e0;
+      color: #333;
+    }
+
+    .menu-tab.active {
+      color: #2196F3;
+      border-bottom-color: #2196F3;
+      background: white;
+    }
+
+    .menu-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .menu-panel {
+      display: none;
+    }
+
+    .menu-panel.active {
+      display: block;
+    }
+
+    .sidebar-section {
+      margin-bottom: 24px;
+    }
+
+    .sidebar-section h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #e0e0e0;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .control-group input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #2196F3;
+      cursor: pointer;
+    }
+
+    .control-group input[type="number"],
+    .control-group input[type="text"] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .control-group input[type="color"] {
+      width: 100%;
+      height: 40px;
+      padding: 4px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .control-group select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      font-size: 13px;
+      background: white;
+      cursor: pointer;
+    }
+
+    .text-list {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+
+    .text-item {
+      padding: 8px 12px;
+      border-bottom: 1px solid #e0e0e0;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .text-item:last-child {
+      border-bottom: none;
+    }
+
+    .text-item:hover {
+      background: #f5f5f5;
+    }
+
+    .text-item.selected {
+      background: #e3f2fd;
+      border-left: 3px solid #2196F3;
+    }
+
+    .text-item-content {
+      font-size: 13px;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .text-item-remove {
+      float: right;
+      color: #f44336;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .text-item-remove:hover {
+      background: #ffebee;
+    }
+
+    .crop-preview {
+      width: 100%;
+      height: 150px;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      margin-top: 8px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 12px;
+    }
+
+    .control-group .value-display {
+      display: inline-block;
+      font-size: 13px;
+      color: #2196F3;
+      font-weight: 500;
+      margin-left: 8px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .effect-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .effect-item:hover {
+      border-color: #2196F3;
+      background: #f5f9ff;
+    }
+
+    .effect-item.active {
+      border-color: #2196F3;
+      background: #e3f2fd;
+    }
+
+    .effect-preview {
+      width: 60px;
+      height: 60px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid #e0e0e0;
+      flex-shrink: 0;
+    }
+
+    .effect-info {
+      flex: 1;
+    }
+
+    .effect-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .effect-description {
+      font-size: 11px;
+      color: #666;
+    }
+
+    /* Center Area - Preview and Frames */
+    .center-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #fafafa;
+      overflow: hidden;
+    }
+
+    .preview-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #1a1a1a;
+      overflow: auto;
+    }
+
+    .canvas-container {
+      max-width: 100%;
+      max-height: 100%;
+      background: #000;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    #previewCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      cursor: crosshair;
+    }
+
+    .crop-overlay {
+      position: absolute;
+      border: 2px dashed #2196F3;
+      background: rgba(33, 150, 243, 0.1);
+      cursor: move;
+    }
+
+    .crop-handle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: #2196F3;
+      border: 2px solid white;
+      border-radius: 50%;
+    }
+
+    .crop-handle.nw { top: -5px; left: -5px; cursor: nw-resize; }
+    .crop-handle.ne { top: -5px; right: -5px; cursor: ne-resize; }
+    .crop-handle.sw { bottom: -5px; left: -5px; cursor: sw-resize; }
+    .crop-handle.se { bottom: -5px; right: -5px; cursor: se-resize; }
+
+    .video-controls {
+      padding: 16px;
+      background: #1a1a1a;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .play-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #2196F3;
+      border: none;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .play-btn:hover {
+      background: #1976D2;
+    }
+
+    .progress-container {
+      flex: 1;
+      height: 6px;
+      background: #333;
+      border-radius: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .progress-played {
+      height: 100%;
+      background: #2196F3;
+      border-radius: 3px;
+      width: 0%;
+      transition: width 0.1s;
+    }
+
+    .time-display {
+      color: #fff;
+      font-size: 12px;
+      font-family: monospace;
+      min-width: 80px;
+    }
+
+    .frames-section {
+      height: 180px;
+      background: white;
+      border-top: 1px solid #e0e0e0;
+      padding: 16px;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .frames-section h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #666;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .frames-container {
+      display: flex;
+      gap: 8px;
+      height: 120px;
+    }
+
+    .frame-item {
+      position: relative;
+      min-width: 160px;
+      height: 90px;
+      background: #f5f5f5;
+      border: 2px solid #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .frame-item:hover {
+      border-color: #2196F3;
+      transform: scale(1.05);
+    }
+
+    .frame-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .frame-item .frame-number {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+    }
+
+    .frame-item .frame-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      background: rgba(244, 67, 54, 0.9);
+      color: white;
+      border: 2px solid white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 10;
+    }
+
+    .frame-item:hover .frame-remove {
+      opacity: 1;
+    }
+
+    .frame-remove:hover {
+      background: rgba(244, 67, 54, 1);
+      transform: scale(1.1);
+    }
+
+    /* Right Sidebar - Export Options */
+    .right-sidebar {
+      width: 300px;
+      background: white;
+      border-left: 1px solid #e0e0e0;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .export-section {
+      margin-bottom: 24px;
+    }
+
+    .export-section h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .format-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .format-option {
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .format-option:hover {
+      border-color: #2196F3;
+      background: #f5f9ff;
+    }
+
+    .format-option.active {
+      border-color: #2196F3;
+      background: #e3f2fd;
+    }
+
+    .format-option input[type="radio"] {
+      margin-right: 8px;
+    }
+
+    .format-option label {
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .format-option .description {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+      margin-left: 24px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+      margin-bottom: 8px;
+    }
+
+    .primary-btn {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .primary-btn:hover {
+      background: #45a049;
+    }
+
+    .primary-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .secondary-btn {
+      background: #2196F3;
+      color: white;
+    }
+
+    .secondary-btn:hover {
+      background: #0b7dda;
+    }
+
+    .tertiary-btn {
+      background: #f5f5f5;
+      color: #333;
+      border: 1px solid #e0e0e0;
+    }
+
+    .tertiary-btn:hover {
+      background: #e0e0e0;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .loading-content {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #2196F3;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      color: #333;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #2196F3;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .info-box {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 4px;
+      padding: 12px;
+      font-size: 12px;
+      color: #856404;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="initialLoading" class="loading-overlay">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Loading your recording...</div>
+    </div>
+  </div>
+
+  <div class="main-container" style="display: none;" id="mainContainer">
+    <!-- Left Sidebar - Editing Tools -->
+    <div class="left-sidebar">
+      <div class="brand-header">
+        <div class="brand-logo">
+          <span class="brand-logo-snap">snap</span><span class="brand-logo-2">2</span><span class="brand-logo-gif">gif</span>
+        </div>
+        <p class="brand-tagline">Capture, Edit, Share</p>
+      </div>
+
+      <div class="menu-tabs">
+        <button class="menu-tab active" data-tab="text">Text</button>
+        <button class="menu-tab" data-tab="crop">Crop</button>
+        <button class="menu-tab" data-tab="filters">Filters</button>
+        <button class="menu-tab" data-tab="trim">Trim</button>
+      </div>
+
+      <div class="menu-content">
+        <!-- Text Menu -->
+        <div class="menu-panel active" id="textPanel">
+          <div class="sidebar-section">
+            <h3>Add Text</h3>
+
+            <div class="control-group">
+              <label>Text Content</label>
+              <input type="text" id="textInput" placeholder="Enter text...">
+            </div>
+
+            <div class="control-group">
+              <label>Font</label>
+              <select id="fontSelect">
+                <option value="Arial">Arial</option>
+                <option value="Helvetica">Helvetica</option>
+                <option value="Times New Roman">Times New Roman</option>
+                <option value="Courier New">Courier New</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Comic Sans MS">Comic Sans MS</option>
+                <option value="Impact" selected>Impact</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label>Font Size</label>
+              <input type="range" id="fontSizeSlider" min="12" max="72" value="32" step="1">
+              <span class="value-display" id="fontSizeValue">32px</span>
+            </div>
+
+            <div class="control-group">
+              <label>Color</label>
+              <input type="color" id="textColor" value="#ffffff">
+            </div>
+
+            <button class="secondary-btn" id="addTextBtn">Add Text</button>
+          </div>
+
+          <div class="sidebar-section">
+            <h3>Text Layers</h3>
+            <div class="text-list" id="textList">
+              <div style="padding: 20px; text-align: center; color: #999; font-size: 12px;">
+                No text added yet
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crop Menu -->
+        <div class="menu-panel" id="cropPanel">
+          <div class="sidebar-section">
+            <h3>Crop Settings</h3>
+
+            <div class="control-group">
+              <label>Crop X</label>
+              <input type="number" id="cropX" min="0" value="0">
+            </div>
+
+            <div class="control-group">
+              <label>Crop Y</label>
+              <input type="number" id="cropY" min="0" value="0">
+            </div>
+
+            <div class="control-group">
+              <label>Crop Width</label>
+              <input type="number" id="cropWidth" min="100" value="800">
+            </div>
+
+            <div class="control-group">
+              <label>Crop Height</label>
+              <input type="number" id="cropHeight" min="100" value="600">
+            </div>
+
+            <button class="secondary-btn" id="enableCropBtn">Enable Crop Selection</button>
+            <button class="tertiary-btn" id="resetCropBtn">Reset Crop</button>
+          </div>
+        </div>
+
+        <!-- Filters Menu -->
+        <div class="menu-panel" id="filtersPanel">
+          <div class="sidebar-section">
+            <h3>Color Filters</h3>
+
+            <div class="control-group">
+              <label>Brightness</label>
+              <input type="range" id="brightnessSlider" min="0" max="200" value="100" step="1">
+              <span class="value-display" id="brightnessValue">100%</span>
+            </div>
+
+            <div class="control-group">
+              <label>Contrast</label>
+              <input type="range" id="contrastSlider" min="0" max="200" value="100" step="1">
+              <span class="value-display" id="contrastValue">100%</span>
+            </div>
+
+            <div class="control-group">
+              <label>Saturation</label>
+              <input type="range" id="saturationSlider" min="0" max="200" value="100" step="1">
+              <span class="value-display" id="saturationValue">100%</span>
+            </div>
+
+            <div class="control-group">
+              <label>Blur</label>
+              <input type="range" id="blurSlider" min="0" max="10" value="0" step="0.5">
+              <span class="value-display" id="blurValue">0px</span>
+            </div>
+          </div>
+
+          <div class="sidebar-section">
+            <h3>Effects</h3>
+
+            <div class="effect-item" id="grayscaleEffect">
+              <img src="../assets/grayscale.png" alt="Grayscale" class="effect-preview">
+              <div class="effect-info">
+                <div class="effect-label">Grayscale</div>
+                <div class="effect-description">Convert to black & white</div>
+              </div>
+              <input type="checkbox" id="grayscaleCheck">
+            </div>
+
+            <div class="effect-item" id="sepiaEffect">
+              <img src="../assets/sepia.png" alt="Sepia" class="effect-preview">
+              <div class="effect-info">
+                <div class="effect-label">Sepia</div>
+                <div class="effect-description">Vintage brown tone</div>
+              </div>
+              <input type="checkbox" id="sepiaCheck">
+            </div>
+
+            <div class="effect-item" id="invertEffect">
+              <img src="../assets/invert.png" alt="Invert" class="effect-preview">
+              <div class="effect-info">
+                <div class="effect-label">Invert Colors</div>
+                <div class="effect-description">Reverse all colors</div>
+              </div>
+              <input type="checkbox" id="invertCheck">
+            </div>
+
+            <button class="tertiary-btn" id="resetFiltersBtn">Reset All Filters</button>
+          </div>
+        </div>
+
+        <!-- Trim Menu -->
+        <div class="menu-panel" id="trimPanel">
+          <div class="sidebar-section">
+            <h3>Trim Video</h3>
+            <p style="font-size: 12px; color: #666; margin-bottom: 16px;">
+              Select the start and end frames to keep in your video.
+            </p>
+
+            <div class="control-group">
+              <label>Start Frame</label>
+              <input type="range" id="trimStartSlider" min="0" max="100" value="0" step="1">
+              <span class="value-display" id="trimStartValue">Frame 1</span>
+            </div>
+
+            <div class="control-group">
+              <label>End Frame</label>
+              <input type="range" id="trimEndSlider" min="0" max="100" value="100" step="1">
+              <span class="value-display" id="trimEndValue">Frame 100</span>
+            </div>
+
+            <div class="control-group">
+              <label style="font-weight: 600; color: #2196F3;">Selected Duration</label>
+              <div style="font-size: 14px; color: #333; padding: 8px; background: #f5f5f5; border-radius: 4px;">
+                <span id="trimDuration">0 frames (0.0s)</span>
+              </div>
+            </div>
+
+            <button class="tertiary-btn" id="resetTrimBtn">Reset Trim</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Area - Preview and Frames -->
+    <div class="center-area">
+      <div class="preview-section">
+        <div class="canvas-container">
+          <canvas id="previewCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="frames-section">
+        <h3>Frames (<span id="frameCount">0</span>)</h3>
+        <div class="frames-container" id="framesContainer">
+          <!-- Frames will be added here dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar - Export Options -->
+    <div class="right-sidebar">
+      <div class="export-section">
+        <h3>Dimensions</h3>
+        <div class="format-options">
+          <div class="format-option active" data-dimension="original">
+            <input type="radio" name="dimension" id="dimensionOriginal" value="original" checked>
+            <label for="dimensionOriginal">Original Size</label>
+            <div class="description" id="originalSizeDesc">Keep original dimensions</div>
+          </div>
+          <div class="format-option" data-dimension="480x270">
+            <input type="radio" name="dimension" id="dimension480x270" value="480x270">
+            <label for="dimension480x270">480 × 270</label>
+            <div class="description">16:9 ratio</div>
+          </div>
+          <div class="format-option" data-dimension="500x500">
+            <input type="radio" name="dimension" id="dimension500x500" value="500x500">
+            <label for="dimension500x500">500 × 500</label>
+            <div class="description">Square</div>
+          </div>
+          <div class="format-option" data-dimension="720x405">
+            <input type="radio" name="dimension" id="dimension720x405" value="720x405">
+            <label for="dimension720x405">720 × 405</label>
+            <div class="description">HD-lite, 16:9 ratio</div>
+          </div>
+          <div class="format-option" data-dimension="custom">
+            <input type="radio" name="dimension" id="dimensionCustom" value="custom">
+            <label for="dimensionCustom">Custom Size</label>
+            <div class="description">Set your own dimensions</div>
+          </div>
+        </div>
+
+        <div id="customDimensionsInputs" style="display: none; margin-top: 12px;">
+          <div class="control-group">
+            <label>Width (px)</label>
+            <input type="number" id="customWidth" min="50" max="4000" value="800">
+          </div>
+          <div class="control-group">
+            <label>Height (px)</label>
+            <input type="number" id="customHeight" min="50" max="4000" value="600">
+          </div>
+        </div>
+      </div>
+
+      <div class="export-section">
+        <h3>Export Format</h3>
+        <div class="format-options">
+          <div class="format-option active" data-format="gif">
+            <input type="radio" name="format" id="formatGif" value="gif" checked>
+            <label for="formatGif">GIF Animation</label>
+            <div class="description">Animated GIF, compatible with all browsers</div>
+          </div>
+          <div class="format-option" data-format="webm">
+            <input type="radio" name="format" id="formatWebm" value="webm">
+            <label for="formatWebm">WebM Video</label>
+            <div class="description">High quality video format</div>
+          </div>
+          <div class="format-option" data-format="webp">
+            <input type="radio" name="format" id="formatWebp" value="webp">
+            <label for="formatWebp">WebP Image</label>
+            <div class="description">Modern image format with great compression</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-section">
+        <h3>Playback Settings</h3>
+        <div class="control-group">
+          <label>FPS (Frames Per Second)</label>
+          <input type="range" id="fpsSlider" min="5" max="30" value="10" step="1">
+          <span class="value-display" id="fpsValue">10 fps</span>
+        </div>
+      </div>
+
+      <div class="export-section">
+        <h3>Quality Settings</h3>
+        <div class="control-group">
+          <label>GIF Quality</label>
+          <input type="range" id="qualitySlider" min="1" max="10" value="5" step="1">
+          <span class="value-display" id="qualityValue">5</span>
+          <div style="font-size: 11px; color: #666; margin-top: 4px;">
+            1 = Lowest (smaller file) • 10 = Highest (larger file)
+          </div>
+        </div>
+      </div>
+
+      <div class="export-section">
+        <h3>Export</h3>
+        <button class="primary-btn" id="exportBtn">Export as GIF</button>
+
+        <div class="info-box">
+          💡 Tip: Lower FPS and quality settings will reduce file size. Try quality 3-5 for a good balance.
+        </div>
+      </div>
+
+      <div class="export-section">
+        <h3>Share Your Video</h3>
+        <button class="secondary-btn" id="generateLinkBtn">Generate Shareable Link</button>
+
+        <div id="shareLinkContainer" style="display: none; margin-top: 12px;">
+          <div style="background: #f5f5f5; padding: 12px; border-radius: 4px; margin-bottom: 8px;">
+            <div style="font-size: 11px; color: #666; margin-bottom: 6px;">Shareable Link:</div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="text" id="shareLink" readonly style="flex: 1; padding: 8px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 12px; font-family: monospace;">
+              <button id="copyLinkBtn" style="padding: 8px 16px; background: #2196F3; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; white-space: nowrap;">Copy</button>
+            </div>
+          </div>
+          <div style="font-size: 11px; color: #666;">
+            ✓ Link uploaded to Imgur and can be shared with anyone
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../lib/gif.js"></script>
+  <script src="edit.js"></script>
+</body>
+</html>

@@ -1,16 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "GIF Maker - Screen Recorder",
-  "version": "1.0.0",
-  "description": "Record, edit, and export screen captures as GIF, WebP, or WebM",
+  "name": "snap2gif",
+  "version": "1.0",
+  "description": "Capture, edit, and share screen recordings as GIFs",
   "permissions": [
     "activeTab",
+    "tabs",
     "storage",
-    "tabCapture",
-    "downloads"
-  ],
-  "host_permissions": [
-    "<all_urls>"
+    "desktopCapture",
+    "tabCapture"
   ],
   "action": {
     "default_popup": "popup/popup.html",
@@ -21,25 +19,24 @@
     }
   },
   "background": {
-    "service_worker": "background/service-worker.js"
+    "service_worker": "background/background.js"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["content/selector.js"],
-      "css": ["content/selector.css"],
-      "run_at": "document_idle"
+      "js": ["content/content.js"],
+      "css": ["styles/content.css"]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["edit/edit.html", "lib/gif.js", "lib/gif.worker.js", "assets/*.png"],
+      "matches": ["<all_urls>"]
     }
   ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["editor/editor.html", "recorder/recorder.html"],
-      "matches": ["<all_urls>"]
-    }
-  ]
+  }
 }

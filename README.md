@@ -1,403 +1,710 @@
-# GIF Maker - Chrome Extension
+# snap2gif
 
-A lightweight Chrome extension for recording, editing, and exporting screen captures as GIF, WebP, or WebM files.
+<div align="center">
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)
-![Manifest](https://img.shields.io/badge/manifest-v3-green.svg)
-![License](https://img.shields.io/badge/license-MIT-orange.svg)
+**Capture, Edit, Share**
 
-## Features
+A powerful Chrome extension for capturing screen recordings and converting them to GIFs, WebP, or MP4 with advanced editing capabilities.
 
-✨ **Flexible Recording Modes**
-- Drag-select specific screen areas
-- Full-screen capture
-- Visual selection overlay with live dimensions
+[![Chrome Extension](https://img.shields.io/badge/Chrome-Extension-brightgreen)](https://github.com)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)](https://developer.chrome.com/docs/extensions/mv3/intro/)
+[![License](https://img.shields.io/badge/license-MIT-orange)](LICENSE)
 
-🎬 **Powerful Editor**
-- Trim video start and end points
-- Resize output dimensions
-- Lock aspect ratio
-- Adjustable frame rate (5-30 fps)
-- Quality controls for GIF output
+</div>
 
-📦 **Multiple Export Formats**
-- **GIF** - Animated images with quality control
-- **WebP** - Modern, efficient format
-- **WebM** - High-quality video format
+---
 
-💾 **Flexible Saving Options**
-- Download directly to your computer
-- Prepare files for cloud upload
-- Storage management utilities
+## 📖 Table of Contents
 
-## Installation
+- [Features](#-features)
+- [Installation](#-installation)
+- [Usage Guide](#-usage-guide)
+- [Editing Features](#-editing-features)
+- [Export Options](#-export-options)
+- [Technical Details](#-technical-details)
+- [Project Structure](#-project-structure)
+- [Development](#-development)
+- [Documentation](#-documentation)
+- [Troubleshooting](#-troubleshooting)
+- [Contributing](#-contributing)
+- [License](#-license)
 
-### From Source (For Development)
+---
 
-1. **Clone or download this repository**
+## ✨ Features
+
+### 🎬 Recording Capabilities
+- **Flexible Area Selection** - Draw a custom selection box to record any portion of your screen
+- **Full Screen Recording** - Capture the entire visible tab with one click
+- **High-Quality Capture** - Records at 10 FPS with configurable quality settings
+- **15-Second Recordings** - Perfect length for creating shareable GIFs and clips
+- **Real-time Controls** - Stop or cancel recording at any time with intuitive overlay controls
+- **Visual Feedback** - See exactly what area is being recorded with clear indicators
+
+### ✏️ Powerful Editing Suite
+- **Text Overlays** - Add custom text with multiple fonts, sizes, and colors
+- **Crop Tool** - Interactive crop with drag-and-resize functionality
+- **Visual Filters** - Apply brightness, contrast, saturation, blur adjustments
+- **Creative Effects** - Grayscale, sepia, and invert filters
+- **Trim Timeline** - Cut unwanted frames from start or end
+- **Dimension Presets** - Quick resize to common formats (480x270, 500x500, 720x405)
+- **Custom Dimensions** - Set any width and height for your export
+- **Real-time Preview** - See all edits instantly before exporting
+
+### 📤 Multiple Export Formats
+- **Animated GIF** - Classic format with optimized file size
+- **WebP Animation** - Modern format with better compression
+- **MP4 Video** - Standard video format for universal compatibility
+- **Quality Control** - Adjustable quality settings (1-10)
+- **FPS Configuration** - Set frame rate for exports
+- **One-Click Download** - Instant download to your device
+
+### 🔗 Sharing Options
+- **Shareable Links** - Generate links to share your recordings
+- **Copy to Clipboard** - Quick copy functionality for easy sharing
+- **Direct Download** - Save files locally with descriptive names
+
+---
+
+## 🚀 Installation
+
+### From Source (Developer Mode)
+
+1. **Clone or Download** this repository
    ```bash
-   cd /path/to/your/projects
-   git clone <repository-url> gifmaker
-   # OR download and extract the ZIP file
+   git clone https://github.com/yourusername/snap2gif.git
+   cd snap2gif
    ```
 
-2. **Generate Extension Icons**
-   - Open `icons/create-icons.html` in Chrome
-   - Click "Generate & Download Icons"
-   - Move the downloaded `icon16.png`, `icon48.png`, and `icon128.png` to the `icons/` folder
-   - Alternatively, create your own icons (see `icons/README.md`)
+2. **Open Chrome Extensions Page**
+   - Navigate to `chrome://extensions/`
+   - Or: Menu → More Tools → Extensions
 
-3. **Load Extension in Chrome**
-   - Open Chrome and navigate to `chrome://extensions/`
-   - Enable "Developer mode" (toggle in top-right corner)
+3. **Enable Developer Mode**
+   - Toggle the "Developer mode" switch in the top right corner
+
+4. **Load the Extension**
    - Click "Load unpacked"
-   - Select the `gifmaker` directory
-   - The extension icon should appear in your toolbar
+   - Select the `gifextension` folder (the one containing `manifest.json`)
 
-### Verification
+5. **Verify Installation**
+   - The snap2gif icon should appear in your Chrome toolbar
+   - If not visible, click the puzzle piece icon and pin snap2gif
 
-After installation, you should see:
-- GIF Maker extension icon in Chrome toolbar
-- Extension listed in `chrome://extensions/`
-- No errors in the extensions page
+### From Chrome Web Store
 
-## Usage
+*Coming soon - extension will be available on the Chrome Web Store*
 
-### Quick Start
+---
 
-1. **Click the GIF Maker extension icon** in your Chrome toolbar
-2. **Choose a recording mode:**
-   - **Select Area**: Click to drag-select a portion of your screen
-   - **Full Screen**: Record the entire visible area
-3. **Start recording** by clicking the appropriate button
-4. **Stop recording** when finished
-5. **Edit your capture** in the editor (automatically opens)
-6. **Export** in your preferred format
+## 📘 Usage Guide
 
-### Detailed Workflow
+### Starting a Recording
 
-#### 1. Recording
+1. **Click the Extension Icon**
+   - Click the snap2gif icon in your Chrome toolbar
+   - The popup will display two recording options
 
-**Select Area Mode:**
-```
-1. Click "Select Area" button
-2. An overlay appears on the page
-3. Click and drag to select the area to record
-4. The selection shows dimensions (e.g., "640 × 480")
-5. Click "Record Selected Area" to begin
-6. Click "Stop Recording" when done
-```
+2. **Choose Recording Mode**
 
-**Full Screen Mode:**
-```
-1. Click "Full Screen" button
-2. Browser prompts you to choose what to share:
-   - Entire screen
-   - Application window
-   - Chrome tab
-3. Recording starts immediately
-4. Click "Stop Recording" when done
-```
+   **Option A: Select Area to Record**
+   - Click "Select Area to Record"
+   - Your cursor will change to a crosshair
+   - Click and drag to draw a selection box around the area you want to record
+   - Release to confirm the selection
+   - A red border will indicate the recording area
 
-#### 2. Editing
+   **Option B: Record Full Screen**
+   - Click "Record Full Screen"
+   - The entire visible tab will be captured
 
-The editor opens automatically after recording stops:
+3. **Start Recording**
+   - Click the "Start Recording" button
+   - The recording area indicator will disappear (to avoid capturing it)
+   - Recording controls will appear in the top-right corner
+   - A 15-second countdown timer will begin
 
-**Timeline Controls:**
-- Drag the timeline slider to scrub through the video
-- Click "Set Start" to mark trim start point
-- Click "Set End" to mark trim end point
-- Click "Reset Trim" to remove trim points
+4. **Control Your Recording**
+   - **Stop Recording** - Click "Stop Recording" to finish and proceed to editing
+   - **Cancel** - Click "Cancel" to discard the recording
+   - **Auto-stop** - Recording automatically stops after 15 seconds
 
-**Dimension Settings:**
-- Enter custom width/height values
-- Toggle "Lock aspect ratio" to maintain proportions
-- Default dimensions match your recording
+### Editing Your Recording
 
-**Format-Specific Settings:**
+After stopping a recording, the edit page opens automatically with your captured frames.
 
-- **GIF:**
-  - Frame Rate: 5-30 fps (lower = smaller file)
-  - Quality: Lowest to Best (lower = smaller file)
+#### Menu Overview
 
-- **WebP:**
-  - Frame Rate: 5-30 fps
+The edit page features six main tabs:
 
-- **WebM:**
-  - Native video format (no additional settings)
+**1. 📝 Text Tab**
+- Enter your text in the input field
+- Choose from multiple font options (Arial, Helvetica, Times New Roman, Courier, Verdana, Georgia, Comic Sans MS, Impact)
+- Adjust font size with the slider (12-72px)
+- Pick a color with the color picker
+- Click "Add Text" to overlay text on your recording
+- Drag text to reposition it on the canvas
+- Delete text layers from the list
 
-#### 3. Exporting
+**2. ✂️ Crop Tab**
+- Click "Enable Crop" to activate the crop tool
+- A crop box appears on the preview canvas
+- Drag the box to move it
+- Drag corner/edge handles to resize
+- Crop coordinates are displayed (X, Y, Width, Height)
+- Click "Reset Crop" to remove cropping
 
-1. **Select your format** (GIF, WebP, or WebM)
-2. **Adjust settings** as needed
-3. **Click "Export & Download"**
-4. Progress bar shows encoding status
-5. File downloads automatically when complete
+**3. 🎨 Filters Tab**
+- **Brightness** - Adjust from 0-200% (default: 100%)
+- **Contrast** - Adjust from 0-200% (default: 100%)
+- **Saturation** - Adjust from 0-200% (default: 100%)
+- **Blur** - Apply blur from 0-10px
+- **Grayscale** - Toggle black and white effect
+- **Sepia** - Toggle vintage sepia tone
+- **Invert** - Toggle color inversion
+- Click "Reset All Filters" to restore defaults
 
-**Cloud Upload Preparation:**
-- Click "Prepare for Cloud" (when implemented)
-- Extension prepares file metadata for upload
-- Integrate with your cloud storage service
+**4. ⏱️ Trim Tab**
+- Adjust "Start Frame" slider to set beginning
+- Adjust "End Frame" slider to set ending
+- Duration display updates in real-time
+- Only frames within the range will be exported
+- Click "Reset Trim" to include all frames
 
-## Project Structure
+**5. 📐 Dimensions Tab**
+- **Original** - Keep recorded dimensions
+- **480x270** - Standard small format
+- **500x500** - Square format
+- **720x405** - HD format
+- **Custom** - Enter any width and height
+- Original dimensions are displayed for reference
 
-```
-gifmaker/
-├── manifest.json              # Extension configuration (Manifest V3)
-├── README.md                  # This file
-├── icons/                     # Extension icons
-│   ├── icon16.png            # 16x16 toolbar icon
-│   ├── icon48.png            # 48x48 management icon
-│   ├── icon128.png           # 128x128 store icon
-│   ├── create-icons.html     # Icon generator tool
-│   └── README.md             # Icon creation guide
-├── popup/                     # Extension popup UI
-│   ├── popup.html            # Popup interface
-│   ├── popup.css             # Popup styling
-│   └── popup.js              # Popup logic
-├── content/                   # Content scripts
-│   ├── selector.js           # Drag-select overlay
-│   └── selector.css          # Selector styling
-├── editor/                    # Video editor interface
-│   ├── editor.html           # Editor UI
-│   ├── editor.css            # Editor styling
-│   └── editor.js             # Editor logic & controls
-├── background/                # Background service worker
-│   └── service-worker.js     # Recording orchestration
-├── lib/                       # Third-party libraries
-│   ├── gif.js                # GIF encoding library
-│   ├── gif.worker.js         # GIF worker thread
-│   └── recorder.js           # Screen recording utility
-└── utils/                     # Utility modules
-    ├── converter.js          # Format conversion (GIF/WebP/WebM)
-    └── storage.js            # File storage & cloud prep
-```
+**6. 📤 Export Tab**
+- **FPS Slider** - Set frames per second (1-30 FPS)
+- **Quality Slider** - Set export quality (1-10)
+- **Format Selection**:
+  - **GIF** - Animated GIF with wide compatibility
+  - **WebP** - Modern format, better compression
+  - **MP4** - Video format for versatility
+- Click "Export" to generate and download your file
+- Progress indicator shows encoding status
+- Optional: Generate shareable link after export
 
-## Technical Details
+### Tips for Best Results
 
-### Technologies Used
+- **Recording Tips**:
+  - Close unnecessary tabs to improve performance
+  - Ensure the area you're recording is fully visible
+  - Avoid scrolling during recording for best results
+  - Keep recordings focused - 15 seconds is plenty for most GIFs
 
-- **Manifest V3** - Latest Chrome extension standard
-- **MediaRecorder API** - Screen capture
-- **Canvas API** - Frame extraction and processing
-- **Web Workers** - Non-blocking GIF encoding
-- **Chrome Extension APIs:**
-  - `chrome.tabCapture` - Screen recording
-  - `chrome.storage.local` - Data persistence
-  - `chrome.downloads` - File downloads
+- **Editing Tips**:
+  - Preview changes frequently to see real-time updates
+  - Apply filters before adding text for best text visibility
+  - Crop first, then add text to ensure text positioning is correct
+  - Trim unnecessary frames to reduce file size
 
-### Browser Compatibility
+- **Export Tips**:
+  - Lower FPS (5-10) creates smaller file sizes for GIFs
+  - Use higher quality (7-10) for important details
+  - WebP format offers best compression for modern browsers
+  - MP4 is best for social media and video platforms
 
-- **Chrome**: Version 88+ (full support)
-- **Edge**: Version 88+ (Chromium-based)
-- **Opera**: Version 74+ (Chromium-based)
-- **Brave**: Latest version
+---
 
-**Note:** Firefox uses a different extension system (WebExtensions) and would require modifications.
+## 🎨 Editing Features
 
-### Permissions Explained
+### Text Overlays
+
+Add professional text overlays to your recordings:
+
+- **Multiple Text Layers** - Add as many text layers as needed
+- **Draggable Positioning** - Click and drag text to any position
+- **Font Customization** - 8 font families to choose from
+- **Size Control** - Slider from 12px to 72px
+- **Color Picker** - Full RGB color selection
+- **Layer Management** - List view of all text layers with delete option
+
+### Crop & Resize
+
+Precise control over your recording dimensions:
+
+- **Interactive Crop Box** - Visual crop tool with handles
+- **Drag to Move** - Click inside box to reposition
+- **Resize Handles** - 8 handles for precise sizing (corners and edges)
+- **Coordinate Display** - Real-time X, Y, Width, Height values
+- **Manual Input** - Type exact crop coordinates
+- **Reset Option** - One-click return to full frame
+
+### Visual Filters
+
+Professional-grade filters for enhancing your recordings:
+
+| Filter | Range | Effect |
+|--------|-------|--------|
+| Brightness | 0-200% | Lighten or darken the image |
+| Contrast | 0-200% | Increase or decrease contrast |
+| Saturation | 0-200% | Make colors more or less vibrant |
+| Blur | 0-10px | Apply Gaussian blur |
+| Grayscale | Toggle | Convert to black and white |
+| Sepia | Toggle | Apply vintage brown tone |
+| Invert | Toggle | Reverse all colors |
+
+All filters work together and update the preview in real-time.
+
+### Trim Timeline
+
+Frame-by-frame control over your recording:
+
+- **Start Frame Slider** - Choose where recording begins
+- **End Frame Slider** - Choose where recording ends
+- **Frame Counter** - See current start/end frame numbers
+- **Duration Display** - Real-time calculation of final length
+- **Visual Preview** - Scrub through frames to find perfect cut points
+
+### Dimension Presets
+
+Quick resize options for common use cases:
+
+| Preset | Dimensions | Use Case |
+|--------|------------|----------|
+| Original | Varies | Keep source quality |
+| 480x270 | 480 × 270 | Small, web-friendly |
+| 500x500 | 500 × 500 | Square format, social media |
+| 720x405 | 720 × 405 | HD quality |
+| Custom | Any size | Exact requirements |
+
+Custom dimensions maintain aspect ratio or allow free sizing.
+
+---
+
+## 📤 Export Options
+
+### Format Comparison
+
+| Format | File Size | Quality | Compatibility | Best For |
+|--------|-----------|---------|---------------|----------|
+| **GIF** | Large | Good | Universal | Classic animations, wide support |
+| **WebP** | Small | Excellent | Modern browsers | Web use, best compression |
+| **MP4** | Medium | Excellent | Universal | Video platforms, social media |
+
+### Export Settings
+
+**FPS (Frames Per Second)**
+- Range: 1-30 FPS
+- Default: 10 FPS (same as recording)
+- Lower FPS = Smaller file size, choppier animation
+- Higher FPS = Larger file size, smoother animation
+- Recommended: 8-12 FPS for GIFs, 15-24 FPS for videos
+
+**Quality**
+- Range: 1-10
+- Default: 5
+- Lower quality = Smaller file size, reduced detail
+- Higher quality = Larger file size, maximum detail
+- Recommended: 5-7 for web, 8-10 for archival
+
+### Export Process
+
+1. Configure FPS and quality settings
+2. Select desired format (GIF/WebP/MP4)
+3. Click "Export" button
+4. Progress indicator shows encoding status
+5. File automatically downloads when complete
+6. Optionally generate shareable link
+
+---
+
+## 🔧 Technical Details
+
+### Architecture
+
+snap2gif uses a layered architecture with clear separation of concerns:
+
+- **UI Layer** - Popup, content script UI, edit page interface
+- **Business Logic** - Recording engine, edit engine, export engine
+- **Service Layer** - Background service worker, storage management
+- **External Libraries** - gif.js for GIF encoding with web workers
+
+See the [Component Diagram](docs/component-diagram.md) for detailed architecture information.
+
+### Technology Stack
+
+| Component | Technology | Purpose |
+|-----------|------------|---------|
+| **Extension Framework** | Manifest V3 | Modern Chrome extension API |
+| **Language** | JavaScript ES6+ | Core programming language |
+| **Rendering** | HTML5 Canvas | Frame processing and preview |
+| **Storage** | Chrome Storage API | Temporary frame data storage |
+| **GIF Encoding** | gif.js | Efficient GIF generation |
+| **Background Processing** | Web Workers | Non-blocking export |
+| **UI Framework** | Vanilla JavaScript | Lightweight, no dependencies |
+
+### Recording Mechanism
+
+1. **Capture Method**: Uses `chrome.tabs.captureVisibleTab()` API
+2. **Frame Rate**: 10 FPS (one capture every 100ms)
+3. **Max Duration**: 15 seconds (150 frames maximum)
+4. **Capture Flow**:
+   - Content script requests screenshot from background service
+   - Background service calls browser API
+   - Screenshot returned as dataURL
+   - Content script processes image on canvas
+   - Crops to selected area if applicable
+   - Converts to JPEG dataURL (90% quality)
+   - Stores in frame array
+5. **Storage**: Frames saved to Chrome local storage with metadata
+
+### Edit Processing
+
+- **Canvas Rendering**: All edits rendered in real-time on HTML5 canvas
+- **Text Rendering**: Canvas 2D context text rendering with custom fonts
+- **Crop Processing**: Canvas drawImage with source/destination rectangles
+- **Filter Application**: CSS filters applied to canvas context
+- **Trim Handling**: Frame range selection for export
+- **Dimension Scaling**: Canvas rescaling with maintained quality
+
+### Export Encoding
+
+**GIF Export**:
+- Uses gif.js library with web worker support
+- Processes frames sequentially with all edits applied
+- Optimizes palette for file size
+- Configurable delay based on FPS
+- Non-blocking encoding in background thread
+
+**WebP Export**:
+- Modern format with superior compression
+- Animated WebP support
+- Better quality-to-size ratio than GIF
+
+**MP4 Export**:
+- Standard H.264 video codec
+- Universal compatibility
+- Best for video platforms
+
+### Browser Permissions
+
+The extension requires these permissions:
 
 | Permission | Purpose |
 |------------|---------|
-| `activeTab` | Access current tab for recording |
-| `storage` | Save recordings and settings |
-| `offscreen` | Process video in background (future) |
-| `tabCapture` | Capture tab content |
-| `downloads` | Save files to disk |
-| `<all_urls>` | Inject selector overlay on any page |
+| `activeTab` | Access current tab for screenshot capture |
+| `tabs` | Query tab information and capture visible tab |
+| `storage` | Store captured frames temporarily |
+| `desktopCapture` | Screen capture capability (declared but uses tab capture) |
+| `tabCapture` | Tab audio/video capture capability |
 
-## Development
+### Performance Considerations
 
-### Debugging
+- **Memory Usage**: Approximately 5-15MB per recording (depends on dimensions)
+- **CPU Usage**: Spikes during recording (10 captures/sec) and export encoding
+- **Storage**: Temporary storage cleared after export
+- **Optimization**: Web workers prevent UI freezing during export
+- **Frame Limit**: 150 frames maximum (15 seconds @ 10 FPS)
 
-**View Extension Logs:**
+### Browser Compatibility
+
+- **Chrome**: Full support (primary platform)
+- **Edge**: Full support (Chromium-based)
+- **Brave**: Full support (Chromium-based)
+- **Opera**: Expected to work (Chromium-based, not tested)
+- **Firefox**: Not supported (uses different extension API)
+- **Safari**: Not supported (uses different extension API)
+
+---
+
+## 📁 Project Structure
+
 ```
-1. Go to chrome://extensions/
-2. Find "GIF Maker"
-3. Click "service worker" to view background logs
-4. Right-click extension icon → "Inspect popup" for popup logs
-5. Open editor page and use DevTools (F12) for editor logs
+gifextension/
+├── manifest.json           # Extension configuration and permissions
+├── README.md              # This file
+│
+├── assets/                # Brand assets and images
+│   └── *.png             # Logo and branding elements
+│
+├── background/           # Background service worker
+│   └── background.js     # Screenshot capture bridge
+│
+├── content/              # Content scripts (injected into pages)
+│   └── content.js        # Recording logic, UI overlays, area selection
+│
+├── popup/                # Extension popup
+│   ├── popup.html        # Popup interface
+│   └── popup.js          # Popup logic and tab messaging
+│
+├── edit/                 # Editor page
+│   ├── edit.html         # Edit interface with all controls
+│   └── edit.js           # Edit engine, export logic
+│
+├── styles/               # Stylesheets
+│   └── content.css       # Content script UI styles
+│
+├── icons/                # Extension icons
+│   ├── icon16.png        # 16x16 toolbar icon
+│   ├── icon48.png        # 48x48 management icon
+│   └── icon128.png       # 128x128 store icon
+│
+├── lib/                  # External libraries
+│   ├── gif.js            # GIF encoding library
+│   └── gif.worker.js     # Web worker for GIF processing
+│
+└── docs/                 # Documentation (Mermaid diagrams)
+    ├── README.md                 # Documentation index
+    ├── use-case-diagram.md       # User interactions and features
+    ├── data-flow-diagram.md      # Data movement through system
+    ├── flowchart-diagram.md      # User journey and logic flow
+    ├── sequence-diagram.md       # Component interactions over time
+    └── component-diagram.md      # Architecture and components
 ```
 
-**Common Issues:**
+---
 
-| Issue | Solution |
-|-------|----------|
-| Extension not loading | Check for syntax errors in manifest.json |
-| Icons not showing | Generate icons using create-icons.html |
-| Recording not starting | Check screen capture permissions |
-| Export fails | Open editor DevTools and check console |
-| Worker errors | Verify gif.worker.js path in converter.js |
+## 🛠️ Development
 
-### Making Changes
+### Prerequisites
 
-1. **Edit source files** in your code editor
-2. **Reload extension** in `chrome://extensions/`
-   - Click the reload icon (circular arrow) for your extension
-3. **Test changes** by using the extension
-4. **Check logs** for any errors
+- Google Chrome (latest version)
+- Text editor or IDE (VS Code recommended)
+- Basic knowledge of JavaScript and Chrome Extension APIs
 
-### Adding Features
+### Setting Up Development Environment
 
-**Example: Add a new export format**
+1. **Clone the Repository**
+   ```bash
+   git clone https://github.com/yourusername/snap2gif.git
+   cd snap2gif
+   ```
 
-1. Update `editor/editor.html` - Add radio button for new format
-2. Update `utils/converter.js` - Add conversion method
-3. Update `editor/editor.js` - Handle new format in export function
-4. Test thoroughly with different recordings
+2. **Load Extension in Developer Mode**
+   - Follow the [Installation](#-installation) instructions above
 
-## Testing
+3. **Make Changes**
+   - Edit files in your preferred editor
+   - The extension will automatically reload in some cases
+   - For some changes, you may need to click "Reload" on chrome://extensions
 
-### Manual Testing Checklist
+4. **Testing**
+   - Test recording on various websites
+   - Test different screen areas and dimensions
+   - Verify all editing features work correctly
+   - Test all three export formats
 
-- [ ] Install extension without errors
-- [ ] Popup opens and displays correctly
-- [ ] "Select Area" mode works
-  - [ ] Overlay appears
-  - [ ] Can drag to select area
-  - [ ] Dimensions display correctly
-  - [ ] Can start recording
-- [ ] "Full Screen" mode works
-  - [ ] Browser prompts for screen selection
-  - [ ] Recording starts
-- [ ] Recording controls work
-  - [ ] Timer updates
-  - [ ] Stop button works
-- [ ] Editor opens after recording
-  - [ ] Video plays
-  - [ ] Timeline scrubbing works
-  - [ ] Trim controls function
-  - [ ] Dimension inputs work
-  - [ ] Format selection works
-- [ ] Export functionality
-  - [ ] GIF export works
-  - [ ] WebP export works
-  - [ ] WebM export works
-  - [ ] Files download correctly
+### Development Tips
 
-### Test Scenarios
+- **Debugging Popup**: Right-click extension icon → "Inspect popup"
+- **Debugging Background**: chrome://extensions → "Inspect views: service worker"
+- **Debugging Content Script**: Open DevTools on any page, check Console
+- **Debugging Edit Page**: Edit page is a regular tab, use standard DevTools
+- **View Storage**: DevTools → Application → Storage → Local Storage
 
-1. **Short Recording (3-5 seconds)**
-   - Select small area (320x240)
-   - Export as GIF with high quality
-   - Verify file size is reasonable
+### Making Modifications
 
-2. **Medium Recording (10-15 seconds)**
-   - Full screen capture
-   - Trim to 5 seconds
-   - Export as WebM
-   - Verify trimming worked correctly
+**Adding a New Text Font**:
+1. Edit `edit/edit.html` - Add option to `<select id="fontSelect">`
+2. CSS will automatically support system fonts
 
-3. **Quality Comparison**
-   - Same recording exported as:
-     - GIF (low quality)
-     - GIF (high quality)
-     - WebP
-     - WebM
-   - Compare file sizes and visual quality
+**Changing Recording Duration**:
+1. Edit `content/content.js`
+2. Modify `countdownSeconds = 15` to desired duration
+3. Adjust timer logic in `startCountdown()` function
 
-## Limitations & Known Issues
+**Adding a New Filter**:
+1. Edit `edit/edit.js` - Add filter to `filters` object
+2. Edit `edit/edit.html` - Add control UI for new filter
+3. Update `applyFiltersToCanvas()` function to apply new filter
 
-### Current Limitations
+**Adding Export Format**:
+1. Edit `edit/edit.html` - Add radio button for new format
+2. Edit `edit/edit.js` - Add encoding logic in export button handler
+3. Implement encoder function for new format
 
-1. **GIF Encoding**: The included gif.js implementation is simplified. For production use, consider integrating the full [gif.js library](https://github.com/jnordberg/gif.js).
+### Building for Production
 
-2. **WebP Animation**: Current implementation exports single frame. Full animated WebP requires additional libraries.
+1. **Update Version** - Increment version in `manifest.json`
+2. **Test Thoroughly** - Verify all features work
+3. **Remove Debug Code** - Remove console.logs and debug statements
+4. **Optimize Assets** - Compress images if needed
+5. **Create ZIP** - Package extension folder
+6. **Submit to Chrome Web Store** - Follow Chrome's submission process
 
-3. **Area Recording**: Selecting a screen area currently records the full tab/screen. Cropping is applied during export. True area-only recording requires additional implementation.
+---
 
-4. **Audio**: Currently only video recording is supported. Audio capture would require additional permissions and implementation.
+## 📚 Documentation
 
-5. **Large Recordings**: Very long or high-resolution recordings may consume significant memory. Recommended maximum: 30 seconds at 1080p.
+Comprehensive technical documentation is available in the `docs/` folder:
 
-### Known Issues
+| Document | Description |
+|----------|-------------|
+| [Use Case Diagram](docs/use-case-diagram.md) | All features and user interactions |
+| [Data Flow Diagram](docs/data-flow-diagram.md) | How data moves through the system |
+| [Flowchart Diagram](docs/flowchart-diagram.md) | Complete user journey and logic |
+| [Sequence Diagram](docs/sequence-diagram.md) | Component interactions over time |
+| [Component Diagram](docs/component-diagram.md) | Architecture and component details |
 
-- **First Recording**: May show a demo video instead of actual recording (placeholder implementation)
-- **Chrome Tab Capture**: Requires user permission each time
-- **Memory Usage**: Large GIF exports can be memory-intensive
-- **Worker Path**: gif.worker.js path must be accessible via chrome.runtime.getURL
+All diagrams use Mermaid syntax and render automatically on GitHub.
 
-## Performance Tips
+---
 
-### For Best Results
+## ❓ Troubleshooting
 
-**Recording:**
-- Keep recordings under 30 seconds
-- Use area selection to reduce file size
-- Close unnecessary tabs during recording
+### Recording Issues
 
-**Exporting:**
-- Lower frame rate (10 fps) for smaller GIFs
-- Reduce dimensions for web use (max 800px width)
-- Use WebM for high-quality, smaller files
-- Use GIF for maximum compatibility
+**Problem**: "No frames captured" error
+- **Solution**: Ensure the tab you're recording is visible and active
+- **Solution**: Try recording a smaller area
+- **Solution**: Close other tabs to free up memory
 
-**File Size Comparison** (approximate, 10 sec recording):
+**Problem**: Recording controls don't appear
+- **Solution**: Reload the page and try again
+- **Solution**: Check if another extension is conflicting
+- **Solution**: Disable ad blockers temporarily
 
-| Format | Settings | File Size |
-|--------|----------|-----------|
-| GIF | 640x480, 10fps, medium quality | ~2-5 MB |
-| WebP | 640x480, 10fps | ~1-2 MB |
-| WebM | 640x480, 30fps | ~500 KB |
+**Problem**: Area selection overlay doesn't show
+- **Solution**: Check if content script is blocked by CSP (some sites block it)
+- **Solution**: Try on a different website
+- **Solution**: Reload the extension from chrome://extensions
 
-## Future Enhancements
+### Editing Issues
 
-Potential features for future versions:
+**Problem**: Edit page shows "No recording found"
+- **Solution**: The recording may not have saved properly, try recording again
+- **Solution**: Check Chrome storage isn't full (unlikely but possible)
 
-- [ ] Audio recording support
-- [ ] Webcam overlay option
-- [ ] Annotations and text overlays
-- [ ] Multiple format export in one go
-- [ ] Cloud storage integration (Google Drive, Dropbox)
-- [ ] Keyboard shortcuts
-- [ ] Scheduled/delayed recording
-- [ ] Mouse click highlighting
-- [ ] Direct social media sharing
-- [ ] Custom watermarks
-- [ ] Preset dimension templates
+**Problem**: Preview doesn't update with edits
+- **Solution**: Click on different tab and back to refresh
+- **Solution**: Reload the edit page (data is stored, won't lose frames)
 
-## Contributing
+**Problem**: Text appears blurry
+- **Solution**: Increase font size
+- **Solution**: Export at higher quality setting
+- **Solution**: Use original dimensions instead of scaling down
 
-Contributions are welcome! Here's how:
+### Export Issues
+
+**Problem**: Export takes very long time
+- **Solution**: Reduce number of frames (trim recording)
+- **Solution**: Lower output dimensions
+- **Solution**: Lower quality setting
+- **Solution**: Be patient - GIF encoding is CPU intensive
+
+**Problem**: Exported file is too large
+- **Solution**: Lower FPS (try 8 FPS)
+- **Solution**: Reduce dimensions
+- **Solution**: Lower quality setting
+- **Solution**: Trim unnecessary frames
+- **Solution**: Use WebP instead of GIF (much better compression)
+
+**Problem**: Export fails or hangs
+- **Solution**: Try exporting with lower quality
+- **Solution**: Close other tabs to free up memory
+- **Solution**: Try a different format (WebP is fastest)
+
+### General Issues
+
+**Problem**: Extension icon doesn't appear
+- **Solution**: Click puzzle piece icon and pin snap2gif
+- **Solution**: Reload extension from chrome://extensions
+
+**Problem**: Extension doesn't work on certain websites
+- **Solution**: Some sites (chrome://, chrome web store) block extensions for security
+- **Solution**: Try on regular websites
+
+**Problem**: Extension crashes or becomes unresponsive
+- **Solution**: Reload the extension from chrome://extensions
+- **Solution**: Clear browser cache
+- **Solution**: Restart Chrome
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Here's how you can help:
+
+### Reporting Bugs
+
+1. Check if the issue already exists in GitHub Issues
+2. Create a new issue with:
+   - Clear description of the problem
+   - Steps to reproduce
+   - Expected vs actual behavior
+   - Screenshots if applicable
+   - Browser version and OS
+
+### Suggesting Features
+
+1. Open a GitHub Issue with the "enhancement" label
+2. Describe the feature and its use case
+3. Explain how it would benefit users
+4. Provide mockups or examples if possible
+
+### Submitting Pull Requests
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
 3. Make your changes
 4. Test thoroughly
-5. Commit your changes (`git commit -m 'Add amazing feature'`)
-6. Push to the branch (`git push origin feature/amazing-feature`)
-7. Open a Pull Request
+5. Update documentation if needed
+6. Commit with clear messages (`git commit -m 'Add amazing feature'`)
+7. Push to your fork (`git push origin feature/amazing-feature`)
+8. Open a Pull Request with description of changes
 
-## License
+### Code Style
 
-MIT License - feel free to use this extension for personal or commercial projects.
-
-## Support
-
-- **Issues**: Report bugs via GitHub Issues
-- **Documentation**: Check this README and code comments
-- **Chrome Extension Docs**: [developer.chrome.com/docs/extensions](https://developer.chrome.com/docs/extensions/)
-
-## Acknowledgments
-
-- GIF encoding based on [gif.js](https://github.com/jnordberg/gif.js) by Johan Nordberg
-- Screen recording using native Web APIs
-- UI inspired by modern video editing tools
-
-## Changelog
-
-### Version 1.0.0 (2025-10-06)
-
-- ✨ Initial release
-- ✅ Drag-select and full-screen recording
-- ✅ Video editor with trim and resize
-- ✅ GIF, WebP, and WebM export
-- ✅ Local file downloads
-- ✅ Manifest V3 compliant
-- ✅ Modern, responsive UI
+- Use meaningful variable and function names
+- Comment complex logic
+- Follow existing code patterns
+- Keep functions focused and small
+- Update documentation for new features
 
 ---
 
-**Happy Recording!** 🎥✨
+## 📄 License
 
-For questions or feedback, please open an issue on GitHub.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+---
+
+## 🙏 Acknowledgments
+
+- **gif.js** - Excellent GIF encoding library by jnordberg
+- **Chrome Extension API** - Powerful platform for browser extensions
+- **Mermaid** - Beautiful diagram rendering
+
+---
+
+## 📞 Support
+
+- **Documentation**: Check the [docs/](docs/) folder
+- **Issues**: Report bugs on GitHub Issues
+- **Questions**: Open a discussion on GitHub
+
+---
+
+## 🗺️ Roadmap
+
+Future enhancements being considered:
+
+- [ ] Video recording with audio support
+- [ ] More text styling options (bold, italic, outline)
+- [ ] Stickers and emoji overlays
+- [ ] Drawing tools (arrows, shapes, highlighting)
+- [ ] Undo/redo functionality
+- [ ] Keyboard shortcuts
+- [ ] Recording history
+- [ ] Cloud storage integration
+- [ ] Direct social media sharing
+- [ ] Custom watermarks
+- [ ] Batch processing
+- [ ] Recording templates
+
+---
+
+<div align="center">
+
+**Made with ❤️ for creating awesome GIFs**
+
+[⬆ Back to Top](#snap2gif)
+
+</div>
