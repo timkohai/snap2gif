@@ -28,3 +28,6 @@ icons/icon128.png
 *.pem
 *.crx
 *.zip
+
+
+/docs/

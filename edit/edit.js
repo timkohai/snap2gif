@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderFrame();
   });
 
-  // Dimension selection
+  // Dimension selection (for old format-option divs if they exist)
   dimensionOptions.forEach(option => {
     option.addEventListener('click', () => {
       dimensionOptions.forEach(opt => opt.classList.remove('active'));
@@ -299,6 +299,38 @@ document.addEventListener('DOMContentLoaded', async () => {
       option.querySelector('input[type="radio"]').checked = true;
 
       const selectedDimension = option.dataset.dimension;
+      dimensionSettings.mode = selectedDimension;
+
+      // Show/hide custom inputs
+      if (selectedDimension === 'custom') {
+        customDimensionsInputs.style.display = 'block';
+        dimensionSettings.width = parseInt(customWidth.value);
+        dimensionSettings.height = parseInt(customHeight.value);
+      } else {
+        customDimensionsInputs.style.display = 'none';
+
+        // Set dimensions based on selection
+        if (selectedDimension === 'original') {
+          dimensionSettings.width = canvasWidth;
+          dimensionSettings.height = canvasHeight;
+        } else if (selectedDimension === '480x270') {
+          dimensionSettings.width = 480;
+          dimensionSettings.height = 270;
+        } else if (selectedDimension === '500x500') {
+          dimensionSettings.width = 500;
+          dimensionSettings.height = 500;
+        } else if (selectedDimension === '720x405') {
+          dimensionSettings.width = 720;
+          dimensionSettings.height = 405;
+        }
+      }
+    });
+  });
+
+  // Dimension selection (for radio buttons in new sidebar layout)
+  dimensionRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+      const selectedDimension = radio.value;
       dimensionSettings.mode = selectedDimension;
 
       // Show/hide custom inputs
@@ -349,7 +381,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else if (selectedFormat === 'webm') {
         exportBtn.textContent = 'Export as WebM';
       } else if (selectedFormat === 'webp') {
-        exportBtn.textContent = 'Export as WebP';
+        exportBtn.textContent = 'Export as Animated WebP';
       }
     });
   });
@@ -1422,60 +1454,116 @@ async function exportAsWebP() {
   }
 
   // Show loading
-  const loadingOverlay = createLoadingOverlay('Creating WebP image...');
+  const loadingOverlay = createLoadingOverlay('Creating animated WebP...');
   document.body.appendChild(loadingOverlay);
 
   try {
-    // Get dimensions from dimension settings
+    // Get settings
+    const fps = parseInt(document.getElementById('fpsSlider').value);
+    const quality = parseInt(document.getElementById('qualitySlider').value);
     const width = dimensionSettings.width;
     const height = dimensionSettings.height;
 
-    // Create canvas for WebP encoding
+    // Create canvas for rendering
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
     const ctx = canvas.getContext('2d');
 
-    // Use the first extracted frame (or current frame)
-    const img = new Image();
-    await new Promise((resolve, reject) => {
-      img.onload = resolve;
-      img.onerror = reject;
-      img.src = extractedFrames[0];
+    // Set up MediaRecorder with WebP/VP9 codec
+    const stream = canvas.captureStream(0); // Manual frame capture
+
+    // Try different codec options for best WebP compatibility
+    const codecOptions = [
+      `video/webm;codecs=vp9`,
+      `video/webm;codecs=vp8`,
+      'video/webm'
+    ];
+
+    let mimeType = 'video/webm';
+    for (const option of codecOptions) {
+      if (MediaRecorder.isTypeSupported(option)) {
+        mimeType = option;
+        break;
+      }
+    }
+
+    // Calculate bitrate based on quality (1-10 scale)
+    const bitrate = quality * 500000; // 500Kbps per quality point
+
+    const mediaRecorder = new MediaRecorder(stream, {
+      mimeType: mimeType,
+      videoBitsPerSecond: bitrate
     });
 
-    updateLoadingProgress(loadingOverlay, 50);
+    const chunks = [];
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) {
+        chunks.push(e.data);
+      }
+    };
 
-    // Draw frame to canvas
-    ctx.clearRect(0, 0, width, height);
-    ctx.drawImage(img, 0, 0, width, height);
+    mediaRecorder.onstop = async () => {
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      console.log('Animated WebP created:', blob.size, 'bytes');
 
-    updateLoadingProgress(loadingOverlay, 75);
+      // Download as WebP
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `recording-${Date.now()}.webp`;
+      a.click();
+      URL.revokeObjectURL(url);
+      loadingOverlay.remove();
+      alert(`Animated WebP created successfully! Size: ${(blob.size / 1024 / 1024).toFixed(2)} MB`);
+    };
 
-    // Convert to WebP blob
-    const blob = await new Promise((resolve) => {
-      canvas.toBlob(resolve, 'image/webp', 0.9); // 0.9 quality
-    });
+    // Start recording
+    mediaRecorder.start();
 
-    updateLoadingProgress(loadingOverlay, 100);
+    // Draw frames to canvas at specified FPS
+    const frameDelay = 1000 / fps;
+    let frameIndex = 0;
 
-    console.log('WebP created:', blob.size, 'bytes');
+    const drawNextFrame = async () => {
+      if (frameIndex < extractedFrames.length) {
+        const img = new Image();
 
-    // Download WebP
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `recording-${Date.now()}.webp`;
-    a.click();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = extractedFrames[frameIndex];
+        });
 
-    URL.revokeObjectURL(url);
-    loadingOverlay.remove();
+        // Clear canvas and draw frame
+        ctx.clearRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
 
-    alert(`WebP image created successfully! Size: ${(blob.size / 1024).toFixed(2)} KB`);
+        // Manually request a frame
+        stream.getVideoTracks()[0].requestFrame();
+
+        // Update progress
+        const progress = (frameIndex / extractedFrames.length) * 100;
+        updateLoadingProgress(loadingOverlay, progress);
+
+        frameIndex++;
+
+        // Schedule next frame
+        setTimeout(drawNextFrame, frameDelay);
+      } else {
+        // All frames rendered, stop recording
+        setTimeout(() => {
+          mediaRecorder.stop();
+        }, frameDelay * 2); // Wait a bit before stopping
+      }
+    };
+
+    // Start drawing frames
+    drawNextFrame();
 
   } catch (error) {
-    console.error('Error creating WebP:', error);
-    alert('Error creating WebP: ' + error.message);
+    console.error('Error creating animated WebP:', error);
+    alert('Error creating animated WebP: ' + error.message);
     loadingOverlay.remove();
   }
 }

@@ -12,45 +12,54 @@
 
 #screen-recorder-selection {
   position: absolute;
-  border: 2px dashed #2196F3;
-  background: rgba(33, 150, 243, 0.1);
+  border: 3px dashed #2563eb;
+  background: rgba(37, 99, 235, 0.1);
   box-sizing: border-box;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
 }
 
 /* Record Button (before recording starts) */
 #screen-recorder-start-button {
   position: fixed;
-  bottom: 20px;
+  bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
   background: white;
-  padding: 16px 24px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  padding: 20px 28px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.1);
   z-index: 1000000;
   display: flex;
-  gap: 12px;
+  gap: 16px;
   align-items: center;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 #screen-recorder-record {
-  padding: 10px 20px;
+  padding: 12px 24px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   transition: all 0.2s;
-  background: #f44336;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
   color: white;
   display: flex;
   align-items: center;
   gap: 8px;
+  box-shadow: 0 2px 4px rgba(220, 38, 38, 0.3);
 }
 
 #screen-recorder-record:hover {
-  background: #da190b;
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+  box-shadow: 0 4px 8px rgba(220, 38, 38, 0.4);
+  transform: translateY(-1px);
+}
+
+#screen-recorder-record:active {
+  transform: translateY(0);
 }
 
 .record-icon {
@@ -61,64 +70,80 @@
 }
 
 #screen-recorder-cancel-setup {
-  padding: 10px 20px;
+  padding: 12px 24px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   transition: all 0.2s;
-  background: #9E9E9E;
-  color: white;
+  background: white;
+  color: #4b5563;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 #screen-recorder-cancel-setup:hover {
-  background: #757575;
+  background: #f9fafb;
+  border-color: #9ca3af;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 /* Recording Controls Overlay */
 #screen-recorder-controls {
   position: fixed;
-  bottom: 20px;
+  bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
   background: white;
-  padding: 16px 24px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  padding: 20px 28px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), 0 2px 8px rgba(0, 0, 0, 0.1);
   z-index: 1000000;
   display: flex;
-  gap: 12px;
+  gap: 16px;
   align-items: center;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 #screen-recorder-controls button {
-  padding: 10px 20px;
+  padding: 12px 24px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 #screen-recorder-stop {
-  background: #f44336;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
   color: white;
 }
 
 #screen-recorder-stop:hover {
-  background: #da190b;
+  background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+  box-shadow: 0 4px 8px rgba(220, 38, 38, 0.4);
+  transform: translateY(-1px);
+}
+
+#screen-recorder-stop:active {
+  transform: translateY(0);
 }
 
 #screen-recorder-cancel {
-  background: #9E9E9E;
-  color: white;
+  background: white;
+  color: #4b5563;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 #screen-recorder-cancel:hover {
-  background: #757575;
+  background: #f9fafb;
+  border-color: #9ca3af;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 #screen-recorder-status {

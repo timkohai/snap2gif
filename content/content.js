@@ -122,7 +122,7 @@ function removeRecordButton() {
 
 async function startRecording(options) {
   try {
-    // Hide the area indicator to prevent it from being captured in screenshots
+    // Remove the area indicator when recording starts
     removeRecordingAreaIndicator();
 
     capturedFrames = [];
@@ -345,25 +345,44 @@ function showRecordingAreaIndicator(area) {
   indicator.style.top = area.top + 'px';
   indicator.style.width = area.width + 'px';
   indicator.style.height = area.height + 'px';
-  indicator.style.border = '3px solid #f44336';
-  indicator.style.boxShadow = '0 0 0 2px rgba(244, 67, 54, 0.3), inset 0 0 0 2px rgba(244, 67, 54, 0.3)';
+  indicator.style.border = '3px solid #dc2626';
+  indicator.style.boxShadow = '0 0 0 2px rgba(220, 38, 38, 0.3), inset 0 0 0 2px rgba(220, 38, 38, 0.3)';
   indicator.style.zIndex = '999998';
   indicator.style.pointerEvents = 'none'; // Allow clicking through the indicator
   indicator.style.boxSizing = 'border-box';
+  indicator.style.animation = 'pulse-border 2s ease-in-out infinite';
+
+  // Add pulse animation
+  if (!document.getElementById('recorder-indicator-style')) {
+    const style = document.createElement('style');
+    style.id = 'recorder-indicator-style';
+    style.textContent = `
+      @keyframes pulse-border {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.7;
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  }
 
   // Add a label
   const label = document.createElement('div');
   label.style.position = 'absolute';
-  label.style.top = '-30px';
+  label.style.top = '-36px';
   label.style.left = '0';
-  label.style.background = '#f44336';
+  label.style.background = 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)';
   label.style.color = 'white';
-  label.style.padding = '4px 12px';
-  label.style.borderRadius = '4px';
+  label.style.padding = '6px 14px';
+  label.style.borderRadius = '6px';
   label.style.fontSize = '12px';
-  label.style.fontWeight = '500';
+  label.style.fontWeight = '600';
   label.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif';
   label.style.whiteSpace = 'nowrap';
+  label.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.2)';
   label.textContent = 'Recording This Area';
   indicator.appendChild(label);
 
@@ -379,6 +398,20 @@ function showRecordingAreaIndicator(area) {
   };
 
   window.addEventListener('scroll', updatePosition);
+}
+
+function hideRecordingAreaIndicator() {
+  const indicator = document.getElementById('screen-recorder-area-indicator');
+  if (indicator) {
+    indicator.style.display = 'none';
+  }
+}
+
+function unhideRecordingAreaIndicator() {
+  const indicator = document.getElementById('screen-recorder-area-indicator');
+  if (indicator) {
+    indicator.style.display = 'block';
+  }
 }
 
 function removeRecordingAreaIndicator() {
